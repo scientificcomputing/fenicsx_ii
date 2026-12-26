@@ -1,3 +1,4 @@
+import typing
 from typing import Sequence
 
 from petsc4py import PETSc
@@ -138,11 +139,20 @@ class LinearProblem:
             # side of the equation.
             arguments = [arg for arg in self._L.arguments()]
             if len(arguments) > 1:
-                blocked_linear_form = ufl.extract_blocks(L)
-                self._u = [
-                    dolfinx.fem.Function(form.arguments()[0].ufl_function_space())
-                    for form in blocked_linear_form
-                ]
+                blocked_linear_form = typing.cast(
+                    tuple[ufl.Form | None, ...], ufl.extract_blocks(L)
+                )
+                solutions = []
+                for form in blocked_linear_form:
+                    if form is None:
+                        raise ValueError(
+                            "Cannot infer the solution space of an empty block of L, "
+                            "provide u."
+                        )
+                    solutions.append(
+                        dolfinx.fem.Function(form.arguments()[0].ufl_function_space())
+                    )
+                self._u = solutions
             else:
                 self._u = dolfinx.fem.Function(arguments[0].ufl_function_space())
         else:

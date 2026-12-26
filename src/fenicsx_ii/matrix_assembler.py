@@ -67,23 +67,25 @@ def assemble_matrix(
                 A.zeroRowsLocal(dofs[:lz].tolist(), diag=on_diagonal)
         return A
     else:
-        bilinear_form = ufl.extract_blocks(a)
+        bilinear_form = typing.cast(
+            tuple[tuple[ufl.Form | None, ...], ...], ufl.extract_blocks(a)
+        )
         num_spaces = len(bilinear_form)
         for i in range(num_spaces):
             for j in range(num_spaces):
                 Aij = A.getNestSubMatrix(i, j)  # type: ignore
-                if bilinear_form[i][j] is not None:
+                a_ij = bilinear_form[i][j]
+                if a_ij is not None:
                     assemble_matrix_and_apply_restriction(
                         Aij,
-                        bilinear_form[i][j],
+                        a_ij,
                         form_compiler_options=form_compiler_options,
                         jit_options=jit_options,
                         entity_maps=entity_maps,
                     )
                     # Unsymmetric application of Dirichlet BCs
                     spaces = [
-                        arg.ufl_function_space()._cpp_object
-                        for arg in bilinear_form[i][j].arguments()
+                        arg.ufl_function_space()._cpp_object for arg in a_ij.arguments()
                     ]
                     on_diagonal = float(spaces[0] == spaces[1])
                     for bc in bcs:
@@ -334,16 +336,19 @@ def create_matrix(
             a, form_compiler_options, jit_options, entity_maps=entity_maps
         )
     else:
-        bilinear_form = ufl.extract_blocks(a)
+        bilinear_form = typing.cast(
+            tuple[tuple[ufl.Form | None, ...], ...], ufl.extract_blocks(a)
+        )
         num_spaces = len(bilinear_form)
         A: list[list[PETSc.Mat | None]] = [
             [None for _ in range(num_spaces)] for _ in range(num_spaces)
         ]
         for i in range(num_spaces):
             for j in range(num_spaces):
-                if bilinear_form[i][j] is not None:
+                a_ij = bilinear_form[i][j]
+                if a_ij is not None:
                     A[i][j] = create_submatrix(
-                        bilinear_form[i][j],
+                        a_ij,
                         form_compiler_options,
                         jit_options,
                         entity_maps=entity_maps,

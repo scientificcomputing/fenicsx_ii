@@ -4,6 +4,7 @@ TODO: Average operations on coefficients.
 
 """
 
+import typing
 from functools import singledispatchmethod
 from inspect import signature
 
@@ -125,7 +126,7 @@ class AveragedCoefficient(dolfinx.fem.Function):
 
 
 if UFL_TYPE_TAKES_NUM_OPS:
-    average_type = ufl_type(
+    average_type = ufl_type(  # type: ignore[call-arg]
         num_ops=1, inherit_shape_from_operand=0, inherit_indices_from_operand=0
     )
 else:
@@ -293,6 +294,7 @@ class DomainReplacer(DAGTraverser):
     ) -> ufl.core.expr.Expr:
         """Handle SpatialCoordinate."""
         old_domain = extract_unique_domain(o)
+        assert old_domain is not None
         if self._new_domain == old_domain:
             return o
         else:
@@ -382,7 +384,7 @@ class AverageReplacer(DAGTraverser):
                 o.restriction_space,
                 part=u.part(),
                 number=u.number(),
-                parent_space=u.ufl_function_space(),
+                parent_space=typing.cast(ufl.FunctionSpace, u.ufl_function_space()),
                 restriction_operator=res_op,
             )
             return new_arg

@@ -71,20 +71,21 @@ def assemble_vector(
         )
         return b
     else:
-        linear_form = ufl.extract_blocks(L)
+        linear_form = typing.cast(tuple[ufl.Form | None, ...], ufl.extract_blocks(L))
         num_spaces = len(linear_form)
         _vecs = b.getNestSubVecs()  # type: ignore
 
         for i in range(num_spaces):
-            if linear_form[i] is not None:
+            L_i = linear_form[i]
+            if L_i is not None:
                 assemble_vector_and_apply_restriction(
                     _vecs[i],
-                    linear_form[i],
+                    L_i,
                     form_compiler_options=form_compiler_options,
                     jit_options=jit_options,
                     entity_maps=entity_maps,
                 )
-                space = linear_form[i].arguments()[0].ufl_function_space()._cpp_object
+                space = L_i.arguments()[0].ufl_function_space()._cpp_object
                 for bc in bcs:
                     # Workaround to be backwards compatible post
                     # https://github.com/FEniCS/dolfinx/pull/4342
@@ -255,12 +256,13 @@ def create_vector(
     if num_arguments == 1:
         return create_subvector(L, form_compiler_options, jit_options, entity_maps)
     else:
-        linear_form = ufl.extract_blocks(L)
+        linear_form = typing.cast(tuple[ufl.Form | None, ...], ufl.extract_blocks(L))
         num_spaces = len(linear_form)
         b: list[PETSc.Vec | None] = [None for _ in range(num_spaces)]
         for i in range(num_spaces):
-            if linear_form[i] is not None:
+            L_i = linear_form[i]
+            if L_i is not None:
                 b[i] = create_subvector(
-                    linear_form[i], form_compiler_options, jit_options, entity_maps
+                    L_i, form_compiler_options, jit_options, entity_maps
                 )
         return PETSc.Vec().createNest(b)  # type: ignore
