@@ -292,18 +292,19 @@ class DomainReplacer(DAGTraverser):
         o: ufl.SpatialCoordinate,
     ) -> ufl.core.expr.Expr:
         """Handle SpatialCoordinate."""
-        if self._new_domain == o.ufl_domain():
+        old_domain = extract_unique_domain(o)
+        if self._new_domain == old_domain:
             return o
         else:
             try:
                 same_gdim = (
                     self._new_domain.geometric_dimension()
-                    == o.ufl_domain().geometric_dimension()
+                    == old_domain.geometric_dimension()
                 )
             except TypeError:
                 same_gdim = (
                     self._new_domain.geometric_dimension
-                    == o.ufl_domain().geometric_dimension
+                    == old_domain.geometric_dimension
                 )
             if not same_gdim:
                 raise ValueError(
