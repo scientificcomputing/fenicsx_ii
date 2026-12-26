@@ -40,9 +40,8 @@ import shutil
 import subprocess
 import tarfile
 import time
-from pathlib import Path
-
 import tomllib
+from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 CONFIG = REPO / ".github" / "docs-versions.toml"
