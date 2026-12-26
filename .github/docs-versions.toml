@@ -14,7 +14,8 @@ nightly_image = "ghcr.io/fenics/dolfinx/dolfinx:nightly"
 
 # DOLFINx image of each minor release, the one that was stable when it was tagged, so that its
 # documentation builds the same way if it has to be built again. `bump-my-version bump release`
-# adds a new minor release at the end.
+# adds a new minor release at the end. This is only where the documentation is built: the supported
+# DOLFINx versions are set in pyproject.toml, and tested in .github/workflows/tests.yml.
 [images]
 "0.9" = "ghcr.io/fenics/dolfinx/dolfinx:v0.11.0"
 "0.10" = "ghcr.io/fenics/dolfinx/dolfinx:v0.12.0"
