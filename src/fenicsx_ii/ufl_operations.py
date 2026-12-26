@@ -5,14 +5,14 @@ TODO: Average operations on coefficients.
 """
 
 from functools import singledispatchmethod
-
+from inspect import signature
 import dolfinx
 import ufl
 from ufl.algorithms.map_integrands import map_integrands
 from ufl.corealg.dag_traverser import DAGTraverser
 from ufl.domain import extract_unique_domain
 from ufl.form import BaseForm
-
+from ufl.core.ufl_type import ufl_type
 from .restriction_operators import ReductionOperator
 
 __all__ = [
@@ -21,6 +21,9 @@ __all__ = [
     "apply_replacer",
     "DomainReplacer",
 ]
+
+# Backwards compatibility prior to UFL removing custom type system
+UFL_TYPE_TAKES_NUM_OPS = "num_ops" in signature(ufl_type).parameters
 
 
 class AveragedArgument(ufl.Argument):
@@ -119,9 +122,15 @@ class AveragedCoefficient(dolfinx.fem.Function):
         return self._restriction_operator
 
 
-@ufl.core.ufl_type.ufl_type(
+
+if UFL_TYPE_TAKES_NUM_OPS:
+    average_type = ufl_type(
     num_ops=1, inherit_shape_from_operand=0, inherit_indices_from_operand=0
 )
+else:
+    average_type = ufl_type
+
+@average_type
 class Average(ufl.core.operator.Operator):
     """Averaging operator.
 
@@ -153,6 +162,15 @@ class Average(ufl.core.operator.Operator):
     @property
     def _hash(self) -> int:
         return hash(("Average", self._u, self._restriction_operator))
+
+    @property
+    def ufl_shape(self):
+        return self.ufl_operands[0].ufl_shape
+
+    @property
+    def ufl_free_indices(self):
+        """Return the free indices of the first operand."""
+        return self.ufl_operands[0].ufl_free_indices
 
     def __hash__(self) -> int:
         return self._hash
