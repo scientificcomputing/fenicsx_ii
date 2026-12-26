@@ -1,0 +1,20 @@
+# Versions of the documentation published on the web page, read by .github/scripts/docs_site.py.
+#
+# "main" is built against DOLFINx nightly, and the root of the web page leads to it. Each minor
+# release from `oldest` onwards gets one slot (e.g. v0.9), filled by its newest `vX.Y.Z[.postN]` tag.
+# The newest slot is published as "stable". Each tag is built once, and its HTML is kept in the
+# `docs-archive` release.
+
+# Oldest minor release to publish
+oldest = "0.9"
+
+# DOLFINx image to build a release in, unless listed in `images`
+image = "ghcr.io/fenics/dolfinx/dolfinx:stable"
+nightly_image = "ghcr.io/fenics/dolfinx/dolfinx:nightly"
+
+# DOLFINx image of each minor release, the one that was stable when it was tagged, so that its
+# documentation builds the same way if it has to be built again. `bump-my-version bump release`
+# adds a new minor release at the end.
+[images]
+"0.9" = "ghcr.io/fenics/dolfinx/dolfinx:v0.11.0"
+"0.10" = "ghcr.io/fenics/dolfinx/dolfinx:v0.12.0"

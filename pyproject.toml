@@ -100,3 +100,14 @@ filename = "pyproject.toml"
 regex = true
 search = '^version = "{current_version}"$'
 replace = 'version = "{new_version}"'
+
+# Releasing a new minor version (`bump release` to X.Y.0) adds its documentation version, built
+# in the DOLFINx image of the previous one. Update that image if a newer DOLFINx release is stable.
+# A patch release needs no entry, as each minor is built from its newest tag.
+[[tool.bumpversion.files]]
+filename = ".github/docs-versions.toml"
+include_bumps = ["release"]
+ignore_missing_version = true
+regex = true
+search = '(?P<last>^"(?!{new_major}\.{new_minor}")\d+\.\d+" = "(?P<image>[^"]+)"\n)\Z'
+replace = '\g<last>"{new_major}.{new_minor}" = "\g<image>"\n'
