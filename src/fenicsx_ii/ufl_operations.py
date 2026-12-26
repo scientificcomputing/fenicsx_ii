@@ -6,13 +6,15 @@ TODO: Average operations on coefficients.
 
 from functools import singledispatchmethod
 from inspect import signature
+
 import dolfinx
 import ufl
 from ufl.algorithms.map_integrands import map_integrands
+from ufl.core.ufl_type import ufl_type
 from ufl.corealg.dag_traverser import DAGTraverser
 from ufl.domain import extract_unique_domain
 from ufl.form import BaseForm
-from ufl.core.ufl_type import ufl_type
+
 from .restriction_operators import ReductionOperator
 
 __all__ = [
@@ -122,13 +124,13 @@ class AveragedCoefficient(dolfinx.fem.Function):
         return self._restriction_operator
 
 
-
 if UFL_TYPE_TAKES_NUM_OPS:
     average_type = ufl_type(
-    num_ops=1, inherit_shape_from_operand=0, inherit_indices_from_operand=0
-)
+        num_ops=1, inherit_shape_from_operand=0, inherit_indices_from_operand=0
+    )
 else:
     average_type = ufl_type
+
 
 @average_type
 class Average(ufl.core.operator.Operator):
