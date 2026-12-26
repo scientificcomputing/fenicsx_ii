@@ -68,7 +68,7 @@ sphinx:
       numpy: ["https://numpy.org/doc/stable/", null]
       pyvista: ["https://docs.pyvista.org/", null]
       packaging: ["https://packaging.pypa.io/en/stable/", null]
-      scifem: ["https://scientificcomputing.github.io/scifem/", null]
+      scifem: ["https://scientificcomputing.github.io/scifem/stable", null]
 
 
 

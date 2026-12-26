@@ -2,7 +2,6 @@
 
 import typing
 
-import basix
 import dolfinx
 import numpy as np
 import numpy.typing as npt
@@ -77,7 +76,16 @@ class PointwiseTrace:
 
 class Circle:
     """
-    The average on the perimiter of a circle with a given `radius`.
+    The average on the perimeter of a circle with a given `radius`.
+
+    Uses `degree + 1` equispaced points with equal weights (the periodic
+    trapezoidal rule), which is exact for trigonometric polynomials up to `degree`.
+
+    Note:
+        When applied to a test function, each point acts as a line source. Choose
+        `degree` such that the spacing `2 * pi * radius / (degree + 1)` is smaller
+        than the cell size of the 3D mesh, otherwise the error in the 3D solution
+        stops decreasing under mesh refinement.
 
     Args:
         mesh: The 1D mesh on which the circles are centered.
@@ -106,24 +114,16 @@ class Circle:
             raise NotImplementedError("Not implemented for curved meshes")
 
         self._mesh = mesh
-        xp, w = basix.make_quadrature(
-            basix.CellType.interval, degree, basix.QuadratureType.default
-        )
-        self._w = np.asarray(w)
-        xp = np.asarray(xp)
+        num_points = degree + 1
+        theta = 2 * np.pi * np.arange(num_points) / num_points
+        self._w = np.full(num_points, 1 / num_points)
         if not callable(radius):
             assert radius >= 0, "Radius cannot be zero or negative"
             self._radius = lambda x: np.full(x.shape[1], radius)
         else:
             self._radius = radius
 
-        self._xp = np.vstack(
-            [
-                np.cos(2 * np.pi * xp.T[0]),
-                np.sin(2 * np.pi * xp.T[0]),
-                np.zeros_like(xp.T[0]),
-            ]
-        ).T
+        self._xp = np.vstack([np.cos(theta), np.sin(theta), np.zeros_like(theta)]).T
 
     def __str__(self) -> str:
         return (
@@ -197,7 +197,7 @@ class Circle:
         xp += np.einsum("ijk,ij->ijk", applied_rot, R_tiles)
 
         # Circumradius of the circle 2*pi*R
-        # Quadrature rule is made on interval [0,1]
+        # Quadrature weights sum to 1
         scale = 2 * R * np.pi
         tiled_scale = np.repeat(scale, self._xp.shape[0])
         weights = np.tile(self._w, x0.shape[0])

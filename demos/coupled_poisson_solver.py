@@ -149,7 +149,11 @@ W = ufl.MixedFunctionSpace(*[V, Q])
 # defined above, where we specify the radius of the vessel
 # (can be a spatiallydependent function).
 # In addition, we need to specify the quadrature degree used for numerical
-# integration over $\partial\Theta_R(s)$.
+# integration over $\partial\Theta_R(s)$, which uses `degree + 1` equispaced points.
+# Each point acts as a line source on the 3D problem, and the points should therefore
+# be closer to each other than the mesh size $h$ of $\Omega$. We choose the degree
+# such that the distance between the points, $2\pi R/(\text{degree} + 1)$,
+# is less than $h/2$.
 # In this example, the restriction for the trial and test functions are the same,
 # but this can vary based on the discretization, see for instance
 # {cite}`3D1Dmasri-dangelo20083d1d` for an example where `restriction_test`
@@ -157,9 +161,10 @@ W = ufl.MixedFunctionSpace(*[V, Q])
 # a {py:class}`Circle<fenicsx_ii.Circle>`.
 
 R = 0.05
-q_degree = 20
-restriction_trial = Circle(lmbda, R, degree=q_degree)
-restriction_test = Circle(lmbda, R, degree=q_degree)
+h = 1 / M
+circle_degree = max(3, int(np.ceil(4 * np.pi * R / h)))
+restriction_trial = Circle(lmbda, R, degree=circle_degree)
+restriction_test = Circle(lmbda, R, degree=circle_degree)
 
 # Next, we define the integration measures on each mesh
 
@@ -174,8 +179,9 @@ dx_1D = ufl.Measure("dx", domain=lmbda)
 
 # In this demo, we choose to use a
 # {py:func}`quadrature element<basix.ufl.quadrature_element>`,
-# as we can the easily control the accuracy of the representation on $\Gamma$.
+# as we can the easily control the accuracy of the representation on $\Lambda$.
 
+q_degree = 20
 q_el = basix.ufl.quadrature_element(lmbda.basix_cell(), value_shape=(), degree=q_degree)
 Rs = dolfinx.fem.functionspace(lmbda, q_el)
 
@@ -352,7 +358,7 @@ H1_error_u = H1(uh - u_ex, dx_3D)
 H1_error_p = H1(ph - p_ex, dx_1D)
 
 if MPI.COMM_WORLD.rank == 0:
-    print(f"{degree=:d} {q_degree=:d}")
+    print(f"{degree=:d} {q_degree=:d} {circle_degree=:d}")
     print(f"L2-error u: {L2_error_u:.6e}")
     print(f"L2-error p: {L2_error_p:.6e}")
     print(f"H1-error u: {H1_error_u:.6e}")
