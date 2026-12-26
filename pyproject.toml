@@ -8,7 +8,7 @@ description = "Mixed-dimensional coupling in FEniCSx"
 authors = [{ name = "Jørgen S. Dokken", email = "dokken@simula.no" }]
 license = { file = "LICENSE" }
 readme = "README.md"
-dependencies = ["fenics-dolfinx>=0.10.0,<0.13.0"]
+dependencies = ["fenics-dolfinx>=0.10.0,<0.14.0"]
 
 
 [project.optional-dependencies]
