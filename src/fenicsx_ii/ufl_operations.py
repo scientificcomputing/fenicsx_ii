@@ -170,6 +170,11 @@ class Average(ufl.core.operator.Operator):
         return self.ufl_operands[0].ufl_shape
 
     @property
+    def ufl_index_dimensions(self):
+        """Return the index dimensions of the first operand."""
+        return self.ufl_operands[0].ufl_index_dimensions
+
+    @property
     def ufl_free_indices(self):
         """Return the free indices of the first operand."""
         return self.ufl_operands[0].ufl_free_indices
