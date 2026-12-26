@@ -373,14 +373,11 @@ def test_sub_interpolation(use_petsc, cell_type, degree, use_complex, dtype):
         complex_dtype=use_complex,
     )
 
-    cell_map = mesh.topology.index_map(mesh.topology.dim)
-    num_cells_local = cell_map.size_local + cell_map.num_ghosts
-    cell_markers = np.full(num_cells_local, 1)
-    cell_markers[upper_cells] = 2
-    lower_cells = np.flatnonzero(cell_markers == 1)
-
-    uh = dolfinx.fem.Function(V, name="u_lower", dtype=stype)
-    uh.interpolate(f, cells0=lower_cells)
+    # Interpolate on all cells, not only the lower ones that are evaluated: the process
+    # that owns a dof on the interface may only have upper cells next to it, and
+    # would leave the dof as zero
+    uh = dolfinx.fem.Function(V, name="u", dtype=stype)
+    uh.interpolate(f)
     uh.x.scatter_forward()
     bh = dolfinx.fem.Function(V, name="u_interpolated", dtype=stype)
     if use_petsc:

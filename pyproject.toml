@@ -3,17 +3,17 @@ requires = ["setuptools>=61.0.0", "wheel"]
 
 [project]
 name = "fenicsx_ii"
-version = "0.10.0.dev0"
+version = "0.10.0"
 description = "Mixed-dimensional coupling in FEniCSx"
 authors = [{ name = "Jørgen S. Dokken", email = "dokken@simula.no" }]
 license = { file = "LICENSE" }
 readme = "README.md"
-dependencies = ["fenics-dolfinx>=0.10.0"]
+dependencies = ["fenics-dolfinx>=0.10.0,<0.13.0"]
 
 
 [project.optional-dependencies]
 test = ["pytest", "sympy"]
-dev = ["pdbpp", "ipython", "mypy", "ruff"]
+dev = ["pdbpp", "ipython", "mypy", "ruff", "bump-my-version"]
 docs = ["jupyter-book<2.0", "jupytext", "sphinx-codeautolink"]
 jupyter = ["trame_jupyter_extension", "trame", "pyvista[all]>=0.45.0"]
 all = [
@@ -49,6 +49,10 @@ select = [
     "I001",
 ]
 
+[tool.ruff.lint.per-file-ignores]
+# Shared with scifem, which has longer lines
+".github/scripts/docs_site.py" = ["E501"]
+
 
 [tool.ruff.lint.isort]
 known-first-party = ["fenicsx_iis"]
@@ -73,3 +77,41 @@ section-order = [
 
 [tool.ruff.lint.isort.sections]
 "mpi" = ["mpi4py", "petsc4py"]
+
+
+[tool.bumpversion]
+allow_dirty = false
+commit = true
+message = "Bump version: {current_version} → {new_version}"
+# Releases are tagged by hand, as a pushed tag publishes to PyPI: see RELEASING.md
+tag = false
+sign_tags = false
+tag_name = "v{new_version}"
+tag_message = "Bump version: {current_version} → {new_version}"
+current_version = "0.10.0"
+# X.Y.Z.devN while developing, X.Y.Z when released
+parse = '(?P<major>\d+)\.(?P<minor>\d+)\.(?P<patch>\d+)(\.(?P<release>dev)(?P<pre_n>\d+))?'
+serialize = ["{major}.{minor}.{patch}.{release}{pre_n}", "{major}.{minor}.{patch}"]
+
+[tool.bumpversion.parts.release]
+# "final" is the released state: never written in the version, reached with `bump release`
+values = ["dev", "final"]
+optional_value = "final"
+
+[[tool.bumpversion.files]]
+filename = "pyproject.toml"
+# Anchored, so it is the [project] version and not current_version
+regex = true
+search = '^version = "{current_version}"$'
+replace = 'version = "{new_version}"'
+
+# Releasing a new minor version (`bump release` to X.Y.0) adds its documentation version, built
+# in the DOLFINx image of the previous one. Update that image if a newer DOLFINx release is stable.
+# A patch release needs no entry, as each minor is built from its newest tag.
+[[tool.bumpversion.files]]
+filename = ".github/docs-versions.toml"
+include_bumps = ["release"]
+ignore_missing_version = true
+regex = true
+search = '(?P<last>^"(?!{new_major}\.{new_minor}")\d+\.\d+" = "(?P<image>[^"]+)"\n)\Z'
+replace = '\g<last>"{new_major}.{new_minor}" = "\g<image>"\n'

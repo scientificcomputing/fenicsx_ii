@@ -4,7 +4,12 @@ on:
   pull_request:
   push:
     branches: [main]
-  workflow_call:
+  workflow_dispatch:
+
+  # Weekly, to follow DOLFINx nightly
+  schedule:
+    - cron: "0 7 * * 1"
+
 jobs:
   test-code:
     name: Test on ${{ matrix.container }}
@@ -22,6 +27,7 @@ jobs:
         container:
           [
             "ghcr.io/fenics/dolfinx/dolfinx:v0.10.0-r1",
+            "ghcr.io/fenics/dolfinx/dolfinx:v0.11.0",
             "ghcr.io/fenics/dolfinx/dolfinx:stable",
             "ghcr.io/fenics/dolfinx/dolfinx:nightly",
           ]
