@@ -19,3 +19,4 @@ nightly_image = "ghcr.io/fenics/dolfinx/dolfinx:nightly"
 [images]
 "0.9" = "ghcr.io/fenics/dolfinx/dolfinx:v0.11.0"
 "0.10" = "ghcr.io/fenics/dolfinx/dolfinx:v0.12.0"
+"0.11" = "ghcr.io/fenics/dolfinx/dolfinx:v0.12.0"
